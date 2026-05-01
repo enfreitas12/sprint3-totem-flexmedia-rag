@@ -142,6 +142,112 @@ def list_documents():
             docs = [{'id': row[0], 'filename': row[1]} for row in cur.fetchall()]
     return jsonify({'documents': docs})
 
+
+@app.route('/totem', methods=['GET'])
+def totem():
+    return """
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Totem Inteligente Flex Media</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef3f7;
+    padding: 40px;
+}
+.container {
+    max-width: 750px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+h1 {
+    color: #0f4c81;
+}
+textarea {
+    width: 100%;
+    height: 120px;
+    font-size: 16px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #bbb;
+}
+button {
+    margin-top: 15px;
+    padding: 14px 24px;
+    background: #0f4c81;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+#resultado {
+    margin-top: 25px;
+    background: #eef6ff;
+    border-left: 5px solid #0f4c81;
+    padding: 18px;
+    border-radius: 10px;
+    line-height: 1.5;
+    display: none;
+}
+.fonte {
+    margin-top: 15px;
+    font-size: 14px;
+    color: #555;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Totem Inteligente Flex Media</h1>
+    <p>Digite uma pergunta sobre sua visita ao zoológico.</p>
+
+    <textarea id="pergunta" placeholder="Exemplo: Posso alimentar os animais durante a visita?"></textarea>
+    <br>
+    <button onclick="perguntar()">Perguntar</button>
+
+    <div id="resultado"></div>
+</div>
+
+<script>
+async function perguntar() {
+    const pergunta = document.getElementById("pergunta").value;
+    const resultado = document.getElementById("resultado");
+
+    resultado.style.display = "block";
+    resultado.innerHTML = "Buscando resposta na base de conhecimento...";
+
+    const resposta = await fetch("/ask_all", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({question: pergunta})
+    });
+
+    const dados = await resposta.json();
+    const melhor = dados.matches[0];
+
+    let conteudo = melhor.content;
+    if (conteudo.includes("Resposta:")) {
+        conteudo = conteudo.split("Resposta:")[1].trim();
+    }
+
+    resultado.innerHTML =
+        "<strong>Resposta:</strong><br>" +
+        conteudo +
+        "<div class='fonte'><strong>Fonte:</strong> " + melhor.filename +
+        "<br><strong>Distância vetorial:</strong> " + melhor.distance.toFixed(4) +
+        "</div>";
+}
+</script>
+</body>
+</html>
+"""
+
 # Inicializar tabela vetorial ao iniciar
 init_vector_table()
 

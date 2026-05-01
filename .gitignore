@@ -1,0 +1,19 @@
+# Ambiente virtual Python
+venv/
+back/venv/
+
+# Arquivos de ambiente e senhas
+.env
+*.env
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Sistema
+.DS_Store
+
+# Logs
+*.log
